@@ -422,6 +422,29 @@ tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-soft) 62
 html[data-theme="dark"] .status-message.success { color: #d9ffe8; background: rgba(20, 83, 45, 0.62); }
 html[data-theme="dark"] .status-message.error { color: #ffe2e2; background: rgba(127, 29, 29, 0.6); }
 .empty-state { padding: 18px; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: 18px; }
+.filter-bar {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 1fr) auto minmax(180px, 260px);
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.filter-bar label {
+  color: var(--text);
+  font-weight: 900;
+}
+.filter-bar input,
+.filter-bar select {
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font: inherit;
+}
+.center-grid { margin-top: 18px; }
+.center-card strong { color: var(--text); }
 
 @media (max-width: 900px) {
   .header-actions .helpline { display: none; }
@@ -433,6 +456,7 @@ html[data-theme="dark"] .status-message.error { color: #ffe2e2; background: rgba
   .hero-grid, .contact-grid { grid-template-columns: 1fr; }
   .stats-grid, .service-grid, .content-grid, .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
   .hero h1 { font-size: 3.4rem; }
+  .filter-bar { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 620px) {

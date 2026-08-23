@@ -1,20 +1,11 @@
 (function () {
-  var form = document.getElementById('pickup-form');
-  var message = document.getElementById('pickup-message');
-  var mockPickupRequests = [];
-
-  function generateRequestId() {
-    return 'WL-' + Date.now().toString().slice(-6) + '-' + Math.floor(100 + Math.random() * 900);
-  }
-
-  function saveMockRequest(request) {
-    mockPickupRequests.push(request);
-  }
+  const form = document.getElementById('pickup-form');
+  const message = document.getElementById('pickup-message');
 
   if (form) {
     form.addEventListener('submit', function (event) {
       event.preventDefault();
-      var rules = [
+      const rules = [
         { name: 'citizenName', label: 'Citizen name' },
         { name: 'mobile', label: 'Mobile number', type: 'mobile' },
         { name: 'email', label: 'Email', type: 'email' },
@@ -31,15 +22,20 @@
         return;
       }
 
-      var requestId = generateRequestId();
-      saveMockRequest({
-        id: requestId,
-        name: form.elements.citizenName.value.trim(),
+      const request = WasteLoopStore.addRequest({
+        citizenName: form.elements.citizenName.value.trim(),
+        mobile: form.elements.mobile.value.trim(),
+        email: form.elements.email.value.trim(),
+        address: form.elements.address.value.trim(),
         city: form.elements.city.value.trim(),
-        category: form.elements.wasteCategory.value,
-        createdAt: new Date().toISOString()
+        pincode: form.elements.pincode.value.trim(),
+        wasteCategory: form.elements.wasteCategory.value,
+        weight: form.elements.weight.value,
+        pickupDate: form.elements.pickupDate.value,
+        remarks: form.elements.remarks.value.trim()
       });
-      WasteLoopValidation.setMessage(message, 'Pickup request submitted successfully. Your Request ID is ' + requestId + '.', 'success');
+      const points = WasteLoopStore.calculatePoints(request);
+      WasteLoopValidation.setMessage(message, `Pickup request submitted successfully. Your Request ID is ${request.id}. Estimated green points: ${points}.`, 'success');
       form.reset();
       WasteLoopValidation.clearFormErrors(form);
     });

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Jaipur Material Recovery Facility",
+    "city": "Jaipur",
+    "accepts": ["Plastic Waste", "Paper Waste", "Metal Waste"],
+    "rating": 4.6,
+    "helpline": "1800-11-2401"
+  },
+  {
+    "name": "Bengaluru E-Waste Collection Hub",
+    "city": "Bengaluru",
+    "accepts": ["E-Waste", "Metal Waste"],
+    "rating": 4.8,
+    "helpline": "1800-11-2402"
+  },
+  {
+    "name": "Delhi Dry Waste Sorting Centre",
+    "city": "Delhi",
+    "accepts": ["Dry Waste", "Plastic Waste", "Paper Waste"],
+    "rating": 4.4,
+    "helpline": "1800-11-2403"
+  },
+  {
+    "name": "Pune Wet Waste Composting Unit",
+    "city": "Pune",
+    "accepts": ["Wet Waste"],
+    "rating": 4.5,
+    "helpline": "1800-11-2404"
+  },
+  {
+    "name": "Bhopal Hazardous Waste Desk",
+    "city": "Bhopal",
+    "accepts": ["Hazardous Waste", "E-Waste"],
+    "rating": 4.2,
+    "helpline": "1800-11-2405"
+  }
+]
