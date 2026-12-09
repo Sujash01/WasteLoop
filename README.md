@@ -16,6 +16,10 @@ For a collector demo, register a second account, then run `node --env-file=.env 
 
 Citizen accounts can edit or cancel their own pending pickups. A pickup can include one JPEG, PNG, or WebP photo up to 5 MB. The server validates and re-encodes the photo, and access follows the pickup's permissions. Contact submissions are saved to MongoDB. The original browser-only demo records are not imported into real accounts. The old pages and scripts remain in the repository for the original JavaScript labs.
 
+Track Request shows live status updates from collectors and includes an OpenStreetMap route simulation using fixed waypoints in Ludhiana. Completed pickups have printable recycling certificates. The Waste Guide supports item search, and the homepage and citizen dashboard summarize estimated impact from completed pickups. Signed-in citizens can submit and follow grievances. Collectors move those cases through Submitted, Under Review, Assigned, and Resolved.
+
+Book a pickup for today or any future date in India Standard Time. The browser limits the date picker and the API checks the date before saving a new or edited booking.
+
 ## Verify and test
 
 - `npm run lint` checks Node JavaScript syntax. `npm test` covers input validation and workflow rules. `npm run build` checks and bundles the React client.

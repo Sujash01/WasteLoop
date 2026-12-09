@@ -1,0 +1,7 @@
+.route-preview-map {
+  height: clamp(18rem, 52vw, 28rem);
+  margin-top: 1rem;
+  isolation: isolate;
+  background: #e4ebef;
+  border-radius: .75rem;
+}

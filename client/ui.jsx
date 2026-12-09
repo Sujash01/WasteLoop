@@ -13,7 +13,7 @@ export function Field({ label, name, options, multiline, ...props }) {
   return <label className={'form-field' + (multiline ? ' full' : '')}>
     {label}
     {multiline ? <textarea name={name} {...props} /> :
-      options ? <select name={name} {...props}><option value="">Select category</option>
+      options ? <select name={name} {...props}><option value="">Select an option</option>
         {options.map(value => <option key={value}>{value}</option>)}</select> :
         <input name={name} {...props} />}
   </label>;

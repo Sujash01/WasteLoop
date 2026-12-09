@@ -731,6 +731,311 @@
           }
         }
       }
+    },
+    "/pickups/{id}/certificate": {
+      "get": {
+        "summary": "Open a printable certificate for a completed pickup",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "WL-260801-A12345678901"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/waste-guide": {
+      "get": {
+        "summary": "Search the waste disposal guide",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/impact": {
+      "get": {
+        "summary": "Read aggregate environmental impact from completed pickups",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/dashboard/impact": {
+      "get": {
+        "summary": "Read the signed-in user’s environmental impact",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/grievances": {
+      "get": {
+        "summary": "List grievance cases visible to the signed-in user",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Submit a grievance for the signed-in user",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "complaintType",
+                  "description",
+                  "contactMethod"
+                ],
+                "properties": {
+                  "complaintType": {
+                    "type": "string",
+                    "enum": [
+                      "Pickup Delay",
+                      "Missed Pickup",
+                      "Incorrect Collection",
+                      "Collector Behaviour",
+                      "Waste Not Collected",
+                      "Other"
+                    ]
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 15,
+                    "maxLength": 2000
+                  },
+                  "pickupId": {
+                    "type": "string"
+                  },
+                  "contactMethod": {
+                    "type": "string",
+                    "enum": [
+                      "Phone Call",
+                      "SMS",
+                      "Email",
+                      "WhatsApp"
+                    ]
+                  },
+                  "mobile": {
+                    "type": "string",
+                    "description": "Required for phone, SMS, and WhatsApp contact."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Grievance submitted"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/grievances/{id}": {
+      "get": {
+        "summary": "Read a grievance and its status history",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GRV-[0-9A-F]{16}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/grievances/{id}/status": {
+      "patch": {
+        "summary": "Advance a grievance to its next status as a collector",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GRV-[0-9A-F]{16}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "Under Review",
+                      "Assigned",
+                      "Resolved"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -783,6 +1088,7 @@
               "Plastic Waste",
               "Paper Waste",
               "Metal Waste",
+              "Glass Waste",
               "E-Waste",
               "Hazardous Waste"
             ]

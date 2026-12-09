@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import { statuses, rates } from './domain.js';
+import { grievanceStatuses, statuses, rates } from './domain.js';
+import { COMPLAINT_TYPES, CONTACT_METHODS } from './waste-guide.js';
 
 const { Schema, model } = mongoose;
 const timestamps = { timestamps: true };
@@ -24,6 +25,7 @@ const pickup = new Schema({
   weight: { type: Number, min: 1, max: 5000, required: true },
   pickupDate: { type: String, required: true }, remarks: String,
   status: { type: String, enum: statuses, default: statuses[0] },
+  collectorName: String,
   points: { type: Number, min: 0, required: true },
   photo: { type: photo, select: false }
 }, timestamps);
@@ -34,3 +36,17 @@ export const Contact = model('Contact', new Schema({
   name: { type: String, required: true }, email: { type: String, required: true },
   subject: { type: String, required: true }, message: { type: String, required: true }
 }, timestamps));
+const grievance = new Schema({
+  id: { type: String, required: true, unique: true },
+  owner: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  pickupId: String,
+  complaintType: { type: String, enum: COMPLAINT_TYPES, required: true },
+  description: { type: String, required: true },
+  contactMethod: { type: String, enum: CONTACT_METHODS, required: true },
+  email: { type: String, required: true },
+  mobile: String,
+  status: { type: String, enum: grievanceStatuses, required: true },
+  history: [{ _id: false, status: { type: String, enum: grievanceStatuses }, at: Date }]
+}, timestamps);
+grievance.index({ owner: 1, createdAt: -1 });
+export const Grievance = model('Grievance', grievance);

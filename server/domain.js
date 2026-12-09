@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { currentPickupDate } from './pickup-date.js';
+import { COMPLAINT_TYPES, CONTACT_METHODS } from './waste-guide.js';
 
 export const rates = {
   'Dry Waste': 10, 'Wet Waste': 6, 'Plastic Waste': 14, 'Paper Waste': 9,
-  'Metal Waste': 16, 'E-Waste': 22, 'Hazardous Waste': 24
+  'Metal Waste': 16, 'Glass Waste': 5, 'E-Waste': 22, 'Hazardous Waste': 24
 };
 export const statuses = ['Pending', 'Collector Assigned', 'In Progress', 'Completed'];
+export const grievanceStatuses = ['Submitted', 'Under Review', 'Assigned', 'Resolved'];
 const text = (min, max) => z.string().trim().min(min).max(max);
 const email = z.string().trim().email().max(254).toLowerCase();
 
@@ -29,6 +31,15 @@ export const statusInput = z.object({ status: z.enum(statuses) }).strict();
 export const idInput = z.object({
   id: z.string().trim().toUpperCase().regex(/^WL-\d{6}-[0-9A-F]{12}$/)
 }).strict();
+export const grievanceInput = z.object({
+  complaintType: z.enum(COMPLAINT_TYPES),
+  description: text(15, 2000),
+  pickupId: z.union([z.literal(''), idInput.shape.id]).default(''),
+  contactMethod: z.enum(CONTACT_METHODS),
+  mobile: z.union([z.literal(''), z.string().trim().regex(/^[6-9]\d{9}$/)]).default('')
+}).strict().refine(value => value.contactMethod === 'Email' || value.mobile, {
+  path: ['mobile'], message: 'Enter a valid mobile number for this contact method.'
+});
 export const listInput = z.object({
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),

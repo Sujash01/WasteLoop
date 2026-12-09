@@ -5,6 +5,8 @@ import { currentPickupDate } from '../server/pickup-date.js';
 import { api, apiOrigin, categoryOptions, lastPickup, messageFor, rememberPickup, statuses } from './api';
 import { useSession } from './session';
 import { Field, Hero, Message, useResource } from './ui';
+import { Impact } from './portal';
+import { RoutePreview } from './route-preview';
 
 function usePickupRefresh(userId) {
   const [refresh, setRefresh] = useState(0);
@@ -111,7 +113,7 @@ export function Track() {
   const { user } = useSession();
   const [refresh, reload] = usePickupRefresh(user.id);
   const [params, setParams] = useSearchParams();
-  const id = params.get('request') || '';
+  const id = params.get('request') || params.get('id') || '';
   const [draft, setDraft] = useState(id || lastPickup());
   const result = useResource(id ? '/api/pickups/' + encodeURIComponent(id) : null, refresh);
   const request = result.data;
@@ -130,7 +132,10 @@ export function Track() {
         {request && <div className="info-card">
           <h2>{request.city}</h2><p>{request.wasteCategory} · {request.weight} kg</p>
           <p>Preferred date: {request.pickupDate}</p><p>Status: <strong>{request.status}</strong></p>
+          {request.collectorName && <p>Assigned collector: {request.collectorName}</p>}
           <p><a href={apiOrigin + '/api/pickups/' + request.id + '/receipt'}>Open receipt</a></p>
+          {request.status === 'Completed' && <p><a href={apiOrigin + '/api/pickups/' + request.id + '/certificate'}>Open recycling certificate</a></p>}
+          {user.role !== 'collector' && <p><Link to={'/grievance?pickup=' + request.id}>Report a collection issue</Link></p>}
           {request.hasPhoto && <p><a href={apiOrigin + '/api/pickups/' + request.id + '/photo'}>View uploaded photo</a></p>}
         </div>}
       </form>
@@ -138,6 +143,7 @@ export function Track() {
         {statuses.map((status, index) => <li key={status} className={index < active ? 'completed' : index === active ? 'active' : ''}>{status}</li>)}
       </ol></div>
     </div></section>
+    <RoutePreview />
   </>;
 }
 
@@ -182,6 +188,7 @@ export function Dashboard() {
         'Pending Pickups': data.pending, 'Certificates Earned': data.certificates.length
       }).map(([label, value]) => <article className="dashboard-card" key={label}><span>{label}</span><strong>{value}</strong></article>)}</div>}
     </div></section>}
+    {!collector && <Impact personal refresh={refresh} />}
     <section className="section section-muted"><div className="container">
       <div className="section-heading"><h2>{collector ? 'Pickup Requests' : 'My Pickup Requests'}</h2></div>
       <label>Status <select value={status} onChange={event => { setStatus(event.target.value); setPage(1); }}>
@@ -194,6 +201,7 @@ export function Dashboard() {
         <tbody>{items.map(item => <tr key={item.id}>
           <td><Link to={'/track?request=' + item.id}>{item.id}</Link></td><td>{item.city}</td><td>{item.wasteCategory}</td>
           <td>{item.weight} kg</td><td>{item.status}</td><td>
+            {item.status === 'Completed' && <a href={apiOrigin + '/api/pickups/' + item.id + '/certificate'}>Certificate</a>}
             {item.status === 'Pending' && !collector && <div className="form-actions">
               <Link to={'/pickup/' + item.id}>Edit</Link>
               <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => change(item)}>Cancel</button>

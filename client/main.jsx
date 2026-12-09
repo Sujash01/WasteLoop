@@ -5,6 +5,7 @@ import { api, messageFor } from './api';
 import { SessionProvider, Protected, SignIn, useSession } from './session';
 import { Dashboard, PickupPage, Track } from './pickups';
 import { Contact, Leaderboard, Services, StaticContent } from './public-pages';
+import { Grievances, Impact, WasteGuide } from './portal';
 import { Hero, Message } from './ui';
 import home from './content/home.html?raw';
 import about from './content/about.html?raw';
@@ -15,7 +16,8 @@ import './utilities.css';
 
 const links = [
   ['/', 'Home'], ['/about', 'About'], ['/services', 'Services'], ['/pickup', 'Request Pickup'],
-  ['/track', 'Track Request'], ['/dashboard', 'Dashboard'], ['/leaderboard', 'Leaderboard'], ['/contact', 'Contact']
+  ['/track', 'Track Request'], ['/dashboard', 'Dashboard'], ['/waste-guide', 'Waste Guide'],
+  ['/grievance', 'Grievances'], ['/leaderboard', 'Leaderboard'], ['/contact', 'Contact']
 ];
 
 function Layout() {
@@ -83,14 +85,18 @@ function Layout() {
 }
 
 function LegacyRoute() {
-  const { page } = useLocation().pathname.match(/^\/pages\/(?<page>[a-z]+)\.html$/)?.groups ?? {};
-  const { search, hash } = useLocation();
+  const { pathname, search, hash } = useLocation();
+  const { page } = pathname.match(/^\/pages\/(?<page>[a-z-]+)\.html$/)?.groups ?? {};
+  if (page === 'certificate') {
+    const request = new URLSearchParams(search).get('pickup');
+    return <Navigate to={request ? '/track?' + new URLSearchParams({ request }) : '/dashboard'} replace />;
+  }
   return <Navigate to={(page ? '/' + page : '/') + search + hash} replace />;
 }
 
 function App() {
   return <BrowserRouter><SessionProvider><Routes><Route element={<Layout />}>
-    <Route index element={<StaticContent html={home} />} />
+    <Route index element={<><StaticContent html={home} /><Impact /></>} />
     <Route path="about" element={<StaticContent html={about} />} />
     <Route path="services" element={<Services />} />
     <Route path="login" element={<SignIn key="login" />} />
@@ -99,6 +105,8 @@ function App() {
     <Route path="pickup/:id" element={<Protected><PickupPage /></Protected>} />
     <Route path="track" element={<Protected><Track /></Protected>} />
     <Route path="dashboard" element={<Protected><Dashboard /></Protected>} />
+    <Route path="waste-guide" element={<WasteGuide />} />
+    <Route path="grievance" element={<Protected><Grievances /></Protected>} />
     <Route path="leaderboard" element={<Leaderboard />} />
     <Route path="contact" element={<Contact />} />
     <Route path="index.html" element={<LegacyRoute />} />

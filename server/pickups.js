@@ -23,7 +23,7 @@ async function readPhoto(file) {
   }
 }
 
-const fields = 'id owner citizenName mobile email city address pincode wasteCategory weight pickupDate remarks status points createdAt updatedAt';
+const fields = 'id owner citizenName mobile email city address pincode wasteCategory weight pickupDate remarks status collectorName points createdAt updatedAt';
 const resultFields = {
   ...Object.fromEntries(fields.split(' ').map(field => [field, 1])),
   hasPhoto: { $ne: [{ $type: '$photo' }, 'missing'] }
@@ -90,7 +90,8 @@ export function pickupRoutes(router, requireUser, publisher, uploadLimiter) {
     const previous = await lookup(req);
     const { status } = statusInput.parse(req.body);
     if (!canAdvance(previous.status, status)) throw problem(409, 'Select the next pickup status.');
-    const doc = await Pickup.findOneAndUpdate({ id: previous.id, status: previous.status }, { status }, { new: true });
+    const changes = { status, ...(status === 'Collector Assigned' ? { collectorName: req.user.name } : {}) };
+    const doc = await Pickup.findOneAndUpdate({ id: previous.id, status: previous.status }, changes, { new: true });
     if (!doc) throw problem(409, 'Pickup status changed. Refresh and try again.');
     publisher(doc);
     res.json(publicPickup(doc, previous.hasPhoto));
@@ -113,5 +114,11 @@ export function pickupRoutes(router, requireUser, publisher, uploadLimiter) {
 
   router.get('/pickups/:id/receipt', requireUser, async (req, res) => {
     res.render('receipt', { pickup: await lookup(req) });
+  });
+
+  router.get('/pickups/:id/certificate', requireUser, async (req, res) => {
+    const pickup = await lookup(req);
+    if (pickup.status !== 'Completed') throw problem(409, 'A certificate is available after the pickup is completed.');
+    res.render('certificate', { pickup });
   });
 }

@@ -14,8 +14,11 @@ import { authRoutes } from './auth.js';
 import { pickupRoutes } from './pickups.js';
 import { directoryRoutes } from './directory.js';
 import { Contact, Pickup } from './models.js';
-import { classification, contact, rankInput } from './domain.js';
+import { classification, contact, rankInput, centerInput } from './domain.js';
 import { errorResponse, problem } from './http.js';
+import { grievanceRoutes } from './grievances.js';
+import { pickupImpact } from './impact.js';
+import { searchWasteGuide } from './waste-guide.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -37,10 +40,14 @@ export function createApp(config) {
     res.set('X-Request-Id', req.id);
     next();
   });
-  app.use(helmet({ contentSecurityPolicy: { directives: {
-    upgradeInsecureRequests: config.secure ? [] : null,
-    connectSrc: ["'self'", ...(config.secure ? [] : ['ws:'])]
-  } } }));
+  app.use(helmet({
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    contentSecurityPolicy: { directives: {
+      upgradeInsecureRequests: config.secure ? [] : null,
+      connectSrc: ["'self'", ...(config.secure ? [] : ['ws:'])],
+      imgSrc: ["'self'", 'data:', 'https://tile.openstreetmap.org']
+    } }
+  }));
   app.use(compression(), cookieParser(), express.json({ limit: '32kb' }));
   app.use('/media', express.static(root + 'assets'));
   app.use('/styles', express.static(root + 'css'));
@@ -90,6 +97,13 @@ export function createApp(config) {
   pickupRoutes(api, auth.requireUser, (doc, deleted = false) => {
     io.to('user:' + doc.owner).to('collectors').emit('pickup:changed', { id: doc.id, status: doc.status, deleted });
   }, limiter(30, 60_000));
+  grievanceRoutes(api, auth.requireUser, limiter(30, 60_000));
+  api.get('/waste-guide', (req, res) => {
+    const { q } = centerInput.omit({ category: true }).parse(req.query);
+    res.json({ items: searchWasteGuide(q) });
+  });
+  api.get('/impact', async (req, res) => res.json(await pickupImpact()));
+  api.get('/dashboard/impact', auth.requireUser, async (req, res) => res.json(await pickupImpact(req.user._id)));
   api.post('/contact', limiter(5, 15 * 60 * 1000), async (req, res) => {
     await Contact.create(contact.parse(req.body));
     res.sendStatus(204);

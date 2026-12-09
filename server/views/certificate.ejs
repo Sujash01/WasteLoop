@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recycling certificate | WasteLoop</title><link rel="stylesheet" href="/styles/style.css"></head>
+<body><main class="container section"><article class="info-card">
+  <p>WasteLoop · Academic demonstration</p>
+  <h1>Recycling Certificate</h1>
+  <p>Issued to <strong><%= pickup.citizenName %></strong> for a completed waste pickup.</p>
+  <dl>
+    <dt>Certificate reference</dt><dd>CERT-<%= pickup.id %></dd>
+    <dt>Waste collected</dt><dd><%= pickup.weight %> kg · <%= pickup.wasteCategory %></dd>
+    <dt>City</dt><dd><%= pickup.city %></dd>
+    <dt>Green Points</dt><dd><%= pickup.points %></dd>
+    <dt>Completion date</dt><dd><%= new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'Asia/Kolkata' }).format(pickup.updatedAt) %></dd>
+  </dl>
+  <p>Use your browser’s print command to print or save this certificate.</p>
+  <a href="/dashboard">Back to dashboard</a>
+</article></main></body></html>
