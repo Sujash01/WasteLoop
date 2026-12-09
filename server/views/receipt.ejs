@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pickup receipt | WasteLoop</title><link rel="stylesheet" href="/styles/style.css"></head>
+<body><main class="container section"><article class="info-card">
+<h1>Pickup receipt</h1>
+<dl>
+<dt>Request ID</dt><dd><%= pickup.id %></dd>
+<dt>Citizen</dt><dd><%= pickup.citizenName %></dd>
+<dt>Pickup</dt><dd><%= pickup.pickupDate %> · <%= pickup.city %></dd>
+<dt>Waste</dt><dd><%= pickup.wasteCategory %> · <%= pickup.weight %> kg</dd>
+<dt>Status</dt><dd><%= pickup.status %></dd>
+</dl>
+<a href="/dashboard">Back to dashboard</a>
+</article></main></body></html>
