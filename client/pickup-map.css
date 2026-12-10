@@ -1,0 +1,183 @@
+.pickup-map-section {
+  background: color-mix(in srgb, var(--surface-soft) 72%, var(--surface));
+}
+
+.pickup-map-panel {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-solid);
+  box-shadow: var(--shadow);
+}
+
+.pickup-map-heading {
+  padding: clamp(20px, 4vw, 36px);
+  border-top: 4px solid var(--green);
+  background: var(--hero-bg);
+}
+
+.pickup-map-heading h2 {
+  margin: 5px 0 0;
+  font-size: clamp(1.75rem, 4vw, 2.65rem);
+  font-weight: 550;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+
+.pickup-map-kicker {
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.pickup-map-kicker span { margin-inline: 4px; color: var(--green); }
+
+.pickup-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 29%);
+  border-top: 1px solid var(--border);
+}
+
+.pickup-map-canvas { min-width: 0; }
+.pickup-map-stage { position: relative; }
+.pickup-map-canvas .status-message { margin: 12px; }
+
+.pickup-map-surface,
+.pickup-map-empty {
+  min-height: 22rem;
+  height: clamp(22rem, 50vw, 32rem);
+  background-color: var(--surface-soft);
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.pickup-map-surface { isolation: isolate; }
+.pickup-map-surface .leaflet-tile-pane { filter: saturate(.87) contrast(1.03); }
+.pickup-map-surface .leaflet-bar { border: 1px solid var(--border); box-shadow: 0 4px 12px #102b2922; }
+.pickup-map-surface .leaflet-bar a {
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+  background: var(--surface-solid);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.pickup-map-surface .leaflet-bar a:hover { background: var(--surface-soft); }
+
+.pickup-map-marker span {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  transform: rotate(-45deg);
+  border: 3px solid white;
+  border-radius: 50% 50% 50% 3px;
+  background: #13774f;
+  box-shadow: 0 3px 15px #052c20a0;
+}
+
+.pickup-map-marker span::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: 2px solid white;
+  border-radius: 50%;
+}
+
+.pickup-map-recenter {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--wl-radius);
+  background: var(--surface-solid);
+  color: var(--text);
+  box-shadow: var(--shadow-soft);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pickup-map-recenter:hover { background: var(--surface-soft); }
+
+.pickup-map-empty {
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.pickup-map-details {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  padding: 24px;
+  border-left: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.pickup-map-address { display: grid; gap: 6px; overflow-wrap: anywhere; }
+.pickup-map-address strong { font-size: 1.15rem; line-height: 1.35; }
+.pickup-map-address > span:last-child { color: var(--muted); }
+.pickup-map-details dl { margin: 0; }
+.pickup-map-details dl > div { padding: 10px 0; border-top: 1px solid var(--border); }
+.pickup-map-details dt, .pickup-map-note { color: var(--muted); font-size: .875rem; }
+.pickup-map-details dd { margin: 1px 0 0; font-weight: 650; }
+.pickup-map-note { margin: 0; }
+.pickup-map-note a { text-decoration: underline; text-underline-offset: 2px; }
+
+.pickup-map-picker {
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--wl-radius);
+  background: var(--surface-soft);
+}
+
+.pickup-map-picker-heading,
+.pickup-map-picker-actions,
+.pickup-map-picker-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+.pickup-map-picker-heading,
+.pickup-map-picker-actions { justify-content: space-between; padding: 14px; }
+
+.pickup-map-picker p { margin: 0; color: var(--muted); font-size: .875rem; }
+.pickup-map-picker .pickup-map-surface { height: 22rem; }
+.pickup-map-picker .status-message { margin: 12px; }
+
+.pickup-map-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #13774f44;
+  box-shadow: 0 0 0 2px #0b3d2e, 0 2px 10px #102b2966;
+  pointer-events: none;
+}
+
+.pickup-map-crosshair::after {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #0b3d2e;
+  content: "";
+}
+
+@media (max-width: 720px) {
+  .pickup-map-layout { grid-template-columns: 1fr; }
+  .pickup-map-details { border-top: 1px solid var(--border); border-left: 0; }
+  .pickup-map-surface, .pickup-map-empty { min-height: 19rem; height: 21rem; }
+}

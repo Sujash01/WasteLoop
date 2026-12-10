@@ -21,6 +21,12 @@ const pickup = new Schema({
   citizenName: { type: String, required: true }, mobile: { type: String, required: true },
   email: { type: String, required: true }, city: { type: String, required: true },
   address: { type: String, required: true }, pincode: { type: String, required: true },
+  mapPin: {
+    type: new Schema({
+      lat: { type: Number, required: true, min: -85, max: 85 },
+      lng: { type: Number, required: true, min: -180, max: 180 }
+    }, { _id: false })
+  },
   wasteCategory: { type: String, enum: Object.keys(rates), required: true },
   weight: { type: Number, min: 1, max: 5000, required: true },
   pickupDate: { type: String, required: true }, remarks: String,

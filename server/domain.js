@@ -16,9 +16,16 @@ export const registration = login.extend({
   name: text(2, 100), city: text(2, 80),
   password: z.string().min(8).refine(value => Buffer.byteLength(value) <= 72, 'Password exceeds 72 bytes.')
 }).strict();
+export const pincode = z.string().trim().regex(/^\d{6}$/);
+const mapPin = z.union([z.literal('').transform(() => null),
+  z.string().regex(/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/)
+    .transform(value => value.split(',').map(Number))
+    .pipe(z.tuple([z.number().min(-85).max(85), z.number().min(-180).max(180)]))
+    .transform(([lat, lng]) => ({ lat, lng }))
+]).optional();
 export const pickup = z.object({
   citizenName: text(2, 100), mobile: z.string().trim().regex(/^[6-9]\d{9}$/), email,
-  city: text(2, 80), address: text(8, 300), pincode: z.string().trim().regex(/^\d{6}$/),
+  city: text(2, 80), address: text(8, 300), pincode, mapPin,
   wasteCategory: z.enum(Object.keys(rates)),
   weight: z.union([z.number(), z.string().trim().min(1)]).pipe(z.coerce.number().finite().min(1).max(5000)),
   pickupDate: z.string().date().refine(date => date >= currentPickupDate(), 'Choose today or a future date.'),

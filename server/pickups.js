@@ -1,13 +1,14 @@
 import { randomBytes } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import multer from 'multer';
 import sharp from 'sharp';
-import { idInput, listInput, pickup, rates, statusInput, statuses, canAdvance } from './domain.js';
+import { idInput, listInput, pickup, pincode, rates, statusInput, statuses, canAdvance } from './domain.js';
 import { Pickup } from './models.js';
 import { problem } from './http.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 10, fieldSize: 2048 }
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 11, fieldSize: 2048 }
 }).single('photo');
 
 async function readPhoto(file) {
@@ -23,7 +24,7 @@ async function readPhoto(file) {
   }
 }
 
-const fields = 'id owner citizenName mobile email city address pincode wasteCategory weight pickupDate remarks status collectorName points createdAt updatedAt';
+const fields = 'id owner citizenName mobile email city address pincode mapPin wasteCategory weight pickupDate remarks status collectorName points createdAt updatedAt';
 const resultFields = {
   ...Object.fromEntries(fields.split(' ').map(field => [field, 1])),
   hasPhoto: { $ne: [{ $type: '$photo' }, 'missing'] }
@@ -35,6 +36,7 @@ const publicPickup = (doc, hasPhoto) => {
 const allowed = (user, id) => user.role === 'collector' ? { id } : { id, owner: user._id };
 const calculate = ({ weight, wasteCategory }) => Math.round(weight * rates[wasteCategory]);
 const newId = () => 'WL-' + new Date().toISOString().slice(2, 10).replaceAll('-', '') + '-' + randomBytes(6).toString('hex').toUpperCase();
+let pinCentres;
 
 export function pickupRoutes(router, requireUser, publisher, uploadLimiter) {
   async function lookup(req) {
@@ -62,10 +64,18 @@ export function pickupRoutes(router, requireUser, publisher, uploadLimiter) {
     res.json({ items: docs.map(doc => publicPickup(doc)), page, limit, total });
   });
 
+  router.get('/pickup-areas/:pincode', requireUser, async (req, res) => {
+    const code = pincode.parse(req.params.pincode);
+    pinCentres ??= JSON.parse(await readFile(new URL('../data/india-pin-centres.json', import.meta.url), 'utf8')).points;
+    const point = pinCentres[code];
+    res.json({ center: point ? { lat: point[0], lng: point[1] } : null });
+  });
+
   router.post('/pickups', requireUser, uploadLimiter, upload, async (req, res) => {
-    const details = pickup.parse(req.body);
+    const { mapPin, ...details } = pickup.parse(req.body);
     const photo = await readPhoto(req.file);
-    const doc = await Pickup.create({ ...details, id: newId(), owner: req.user._id, points: calculate(details), photo });
+    const doc = await Pickup.create({ ...details, id: newId(), owner: req.user._id, points: calculate(details), photo,
+      ...(mapPin && { mapPin }) });
     res.status(201).json(publicPickup(doc));
   });
 
@@ -73,11 +83,15 @@ export function pickupRoutes(router, requireUser, publisher, uploadLimiter) {
 
   router.put('/pickups/:id', requireUser, uploadLimiter, upload, async (req, res) => {
     const previous = await lookup(req);
-    const details = pickup.parse(req.body);
+    const { mapPin, ...details } = pickup.parse(req.body);
     const photo = await readPhoto(req.file);
+    const locationChanged = ['address', 'city', 'pincode'].some(key => previous[key] !== details[key]);
     const doc = await Pickup.findOneAndUpdate(
       { ...allowed(req.user, previous.id), status: statuses[0] },
-      { ...details, points: calculate(details), ...(photo ? { photo } : {}) },
+      {
+        $set: { ...details, points: calculate(details), ...(photo && { photo }), ...(mapPin && { mapPin }) },
+        ...(!mapPin && (mapPin === null || locationChanged) && { $unset: { mapPin: 1 } })
+      },
       { new: true, runValidators: true }
     );
     if (!doc) throw problem(409, 'Only pending requests can be edited.');

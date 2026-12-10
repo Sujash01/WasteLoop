@@ -35,6 +35,15 @@ test('allows today and future pickups and rejects past dates using the India cal
   assert.deepEqual(past.error.issues[0].path, ['pickupDate']);
 });
 
+test('accepts an optional exact pickup pin and rejects invalid coordinates', () => {
+  assert.equal(pickup.parse(form).mapPin, undefined);
+  assert.equal(pickup.parse({ ...form, mapPin: '' }).mapPin, null);
+  assert.deepEqual(pickup.parse({ ...form, mapPin: '30.7009,76.8632' }).mapPin, { lat: 30.7009, lng: 76.8632 });
+  for (const mapPin of ['90,77', '30,181', '30,', '30,77,8']) {
+    assert.equal(pickup.safeParse({ ...form, mapPin }).success, false);
+  }
+});
+
 test('keeps role out of public signup and limits bcrypt passwords by byte size', () => {
   const input = { name: 'Citizen', email: 'demo@example.test', city: 'Jaipur', password: 'valid-course-demo' };
   assert.equal(registration.safeParse(input).success, true);

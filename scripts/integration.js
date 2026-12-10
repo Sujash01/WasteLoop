@@ -44,6 +44,11 @@ export async function verify(mongoUri) {
     await User.updateOne({ email: 'collector@example.test' }, { role: 'collector' });
     assert.match((await User.findOne({ email: 'owner@example.test' }).select('+passwordHash')).passwordHash, /^\$2[aby]\$/);
 
+    await request('/pickup-areas/560001', 401);
+    const { center } = await (await request('/pickup-areas/560001', 200, { cookie: owner })).json();
+    assert.ok(center.lat > 12.9 && center.lat < 13.1 && center.lng > 77.5 && center.lng < 77.7);
+    assert.equal((await (await request('/pickup-areas/000000', 200, { cookie: owner })).json()).center, null);
+
     const form = {
       citizenName: 'Demo Citizen', email: 'owner@example.test', city: 'Jaipur', mobile: '9876543210',
       address: '42 Demo Street', pincode: '302006', wasteCategory: 'Paper Waste', weight: 3,
@@ -137,9 +142,19 @@ export async function verify(mongoUri) {
     assert.equal((await (await request('/centers?category=Wet%20Waste', 200)).json()).items.length, 1);
     await request(path, 409, { method: 'DELETE', cookie: owner });
 
-    const pending = await (await request('/pickups', 201, { method: 'POST', body: form, cookie: owner })).json();
-    await request('/pickups/' + pending.id, 204, { method: 'DELETE', cookie: owner });
-    await request('/pickups/' + pending.id, 404, { cookie: owner });
+    const pinnedForm = new FormData();
+    for (const [name, value] of Object.entries(form)) pinnedForm.set(name, value);
+    pinnedForm.set('mapPin', '26.91,75.79');
+    const pending = await (await request('/pickups', 201, { method: 'POST', body: pinnedForm, cookie: owner })).json();
+    const pendingPath = '/pickups/' + pending.id;
+    const savedPin = await (await request(pendingPath, 200, { cookie: owner })).json();
+    assert.deepEqual(savedPin.mapPin, { lat: 26.91, lng: 75.79 });
+    const updatedAddress = await (await request(pendingPath, 200, {
+      method: 'PUT', body: { ...form, address: '84 Demo Street' }, cookie: owner
+    })).json();
+    assert.equal(updatedAddress.mapPin, undefined);
+    await request(pendingPath, 204, { method: 'DELETE', cookie: owner });
+    await request(pendingPath, 404, { cookie: owner });
     await request('/contact', 204, { method: 'POST', body: {
       name: 'Demo Citizen', email: 'owner@example.test', subject: 'Demo message', message: 'Testing the support form.'
     } });

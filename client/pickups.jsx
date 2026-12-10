@@ -6,7 +6,7 @@ import { api, apiOrigin, categoryOptions, lastPickup, messageFor, rememberPickup
 import { useSession } from './session';
 import { Field, Hero, Message, useResource } from './ui';
 import { Impact } from './portal';
-import { RoutePreview } from './route-preview';
+import { PickupMap, PickupPinPicker } from './pickup-map';
 
 function usePickupRefresh(userId) {
   const [refresh, setRefresh] = useState(0);
@@ -30,7 +30,15 @@ function PickupEditor({ request }) {
 
   const bind = name => ({
     name, value: values[name] ?? '',
-    onChange: event => setValues(current => ({ ...current, [name]: event.target.value }))
+    onChange: event => {
+      const value = event.target.value;
+      const locationField = name === 'address' || name === 'city' || name === 'pincode';
+      setValues(current => ({
+        ...current,
+        [name]: value,
+        ...(locationField && value.trim() !== (current[name] ?? '').trim() && { mapPin: null })
+      }));
+    }
   });
 
   async function classify() {
@@ -51,6 +59,9 @@ function PickupEditor({ request }) {
     event.preventDefault();
     const form = event.currentTarget;
     const body = new FormData(form);
+    if (values.mapPin !== undefined) {
+      body.set('mapPin', values.mapPin ? values.mapPin.lat.toFixed(6) + ',' + values.mapPin.lng.toFixed(6) : '');
+    }
     if (!body.get('photo')?.size) body.delete('photo');
     setError('');
     setBusy(true);
@@ -84,6 +95,8 @@ function PickupEditor({ request }) {
       <Field label="Photo (optional, up to 5 MB)" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
       <Field label="Remarks" {...bind('remarks')} multiline maxLength={500} />
     </div>
+    <PickupPinPicker pincode={values.pincode?.trim() ?? ''} pin={values.mapPin}
+      onSelect={mapPin => setValues(current => ({ ...current, mapPin }))} />
     <div className="form-actions">
       <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : request ? 'Save changes' : 'Submit request'}</button>
       <button type="button" className="btn btn-secondary" onClick={classify}
@@ -113,10 +126,10 @@ export function Track() {
   const { user } = useSession();
   const [refresh, reload] = usePickupRefresh(user.id);
   const [params, setParams] = useSearchParams();
-  const id = params.get('request') || params.get('id') || '';
+  const id = (params.get('request') || params.get('id') || '').trim().toUpperCase();
   const [draft, setDraft] = useState(id || lastPickup());
   const result = useResource(id ? '/api/pickups/' + encodeURIComponent(id) : null, refresh);
-  const request = result.data;
+  const request = result.data?.id === id ? result.data : null;
   const active = statuses.indexOf(request?.status);
   return <>
     <Hero title="Track Request">Enter a request ID to view its current status.</Hero>
@@ -143,7 +156,7 @@ export function Track() {
         {statuses.map((status, index) => <li key={status} className={index < active ? 'completed' : index === active ? 'active' : ''}>{status}</li>)}
       </ol></div>
     </div></section>
-    <RoutePreview />
+    {request && <PickupMap key={request.id} request={request} />}
   </>;
 }
 
