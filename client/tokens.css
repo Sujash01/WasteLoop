@@ -1,0 +1,123 @@
+:root {
+  /* WasteLoop Brand & Semantic Colour Tokens */
+  --wl-bg: #ffffff;
+  --wl-surface: #f5f7f6;
+  --wl-surface-hover: #ebf0ed;
+  --wl-surface-raised: #ffffff;
+  --wl-ink: #101a14;
+  --wl-muted: #526058;
+  --wl-subtle: #738279;
+  --wl-line: rgba(16, 26, 20, 0.08);
+  --wl-line-strong: rgba(16, 26, 20, 0.14);
+
+  --wl-primary: #167448;
+  --wl-primary-hover: #115d39;
+  --wl-primary-soft: #e3f3eb;
+  --wl-primary-ink: #ffffff;
+
+  --wl-green: #1f9d5b;
+  --wl-forest: #0b3d2e;
+  --wl-navy: #0b3d6e;
+  --wl-navy-soft: #e7eff8;
+  --wl-orange: #f5932b;
+  --wl-orange-ink: #2a1600;
+  --wl-orange-soft: #fff2e2;
+
+  /* Status Badge Tokens (WCAG AA) */
+  --wl-st-pending-bg: #fef3c7;
+  --wl-st-pending-fg: #854d0e;
+  --wl-st-assigned-bg: #e6eff9;
+  --wl-st-assigned-fg: #0b3d6e;
+  --wl-st-progress-bg: #dff4f2;
+  --wl-st-progress-fg: #0d5956;
+  --wl-st-done-bg: #dcf5e7;
+  --wl-st-done-fg: #115d39;
+  --wl-st-error-bg: #fee2e2;
+  --wl-st-error-fg: #991b1b;
+
+  /* Typography */
+  --wl-font: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Radii */
+  --wl-r-panel: 28px;
+  --wl-r-card: 22px;
+  --wl-r-row: 19px;
+  --wl-r-menu: 18px;
+  --wl-r-control: 14px;
+  --wl-r-item: 12px;
+  --wl-r-pill: 9999px;
+
+  /* Spacing */
+  --wl-sp-1: 4px;
+  --wl-sp-2: 8px;
+  --wl-sp-3: 12px;
+  --wl-sp-4: 16px;
+  --wl-sp-5: 20px;
+  --wl-sp-6: 24px;
+  --wl-sp-8: 32px;
+
+  /* Shadows — soft, wide, low-opacity, floating elements only */
+  --wl-shadow-float: 0 14px 40px -10px rgba(16, 26, 20, 0.14), 0 4px 14px -4px rgba(16, 26, 20, 0.06);
+  --wl-shadow-pop: 0 20px 52px -12px rgba(16, 26, 20, 0.2), 0 6px 18px -4px rgba(16, 26, 20, 0.08);
+  --wl-shadow-pill: 0 2px 10px -2px rgba(16, 26, 20, 0.1);
+  --wl-ring: rgba(22, 116, 72, 0.24);
+
+  /* Motion */
+  --wl-spring: cubic-bezier(0.3, 1.3, 0.5, 1);
+  --wl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wl-t-fast: 160ms;
+  --wl-t-mid: 260ms;
+  --wl-t-slow: 380ms;
+
+  /* Compatibility aliases for existing map styles */
+  --bg: var(--wl-bg);
+  --surface: var(--wl-surface);
+  --surface-solid: var(--wl-surface-raised);
+  --surface-soft: var(--wl-surface);
+  --text: var(--wl-ink);
+  --muted: var(--wl-muted);
+  --green: var(--wl-primary);
+  --orange: var(--wl-orange);
+  --border: var(--wl-line);
+  --shadow: var(--wl-shadow-float);
+  --shadow-soft: var(--wl-shadow-pill);
+  --hero-bg: var(--wl-surface);
+  --wl-radius: var(--wl-r-control);
+}
+
+:root[data-theme="dark"] {
+  --wl-bg: #0b110d;
+  --wl-surface: #141e18;
+  --wl-surface-hover: #1b2820;
+  --wl-surface-raised: #17231c;
+  --wl-ink: #eaf2ec;
+  --wl-muted: #9eb0a4;
+  --wl-subtle: #7f9185;
+  --wl-line: rgba(234, 242, 236, 0.09);
+  --wl-line-strong: rgba(234, 242, 236, 0.18);
+
+  --wl-primary: #2dbb73;
+  --wl-primary-hover: #39cf83;
+  --wl-primary-soft: rgba(45, 187, 115, 0.16);
+  --wl-primary-ink: #062113;
+
+  --wl-green: #2dbb73;
+  --wl-navy-soft: rgba(59, 130, 246, 0.16);
+  --wl-orange-soft: rgba(245, 147, 43, 0.18);
+
+  --wl-st-pending-bg: rgba(217, 119, 6, 0.22);
+  --wl-st-pending-fg: #fcd34d;
+  --wl-st-assigned-bg: rgba(59, 130, 246, 0.22);
+  --wl-st-assigned-fg: #93c5fd;
+  --wl-st-progress-bg: rgba(20, 184, 166, 0.22);
+  --wl-st-progress-fg: #5eead4;
+  --wl-st-done-bg: rgba(45, 187, 115, 0.22);
+  --wl-st-done-fg: #6ee7b7;
+  --wl-st-error-bg: rgba(220, 38, 38, 0.22);
+  --wl-st-error-fg: #fca5a5;
+
+  --wl-shadow-float: 0 18px 46px -10px rgba(0, 0, 0, 0.55), 0 4px 14px -4px rgba(0, 0, 0, 0.35);
+  --wl-shadow-pop: 0 24px 60px -12px rgba(0, 0, 0, 0.72), 0 8px 20px -4px rgba(0, 0, 0, 0.45);
+  --wl-shadow-pill: 0 2px 10px -2px rgba(0, 0, 0, 0.45);
+  --wl-ring: rgba(45, 187, 115, 0.34);
+}
